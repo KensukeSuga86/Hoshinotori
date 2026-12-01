@@ -1,12 +1,12 @@
 {
   "catalog_shards": 64,
-  "comet_count": 4089,
+  "comet_count": 4092,
   "detail_file_count": 0,
-  "jpl_reported_count": 4089,
+  "jpl_reported_count": 4092,
   "last_update": {
-    "added": 0,
-    "changed_files": 0,
-    "orbit_changed": 0,
+    "added": 3,
+    "changed_files": 6,
+    "orbit_changed": 2,
     "removed": 0
   },
   "name": "星の鳥",
@@ -19,5 +19,5 @@
   "source": "JPL Small-Body Database",
   "storage": "GitHub static JSON",
   "subtitle": "Comet Orbit Database for Nicole",
-  "updated_at": "2026-11-30T00:43:55Z"
+  "updated_at": "2026-12-01T08:42:25Z"
 }
