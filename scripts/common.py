@@ -20,6 +20,9 @@ JPL_DETAIL = "https://ssd-api.jpl.nasa.gov/sbdb.api"
 
 USER_AGENT = "Hoshinotori/2.0 (Comet Orbit Database for Nicole)"
 
+# Seconds to wait before each retry, long enough to outlast a short JPL outage.
+RETRY_WAITS = (15, 30, 60, 120, 240)
+
 CATALOG_FIELDS = [
     "spkid","pdes","full_name","name","prefix","kind","class",
     "orbit_id","epoch","equinox",
@@ -80,12 +83,11 @@ def load_json(path: Path, default=None):
     except FileNotFoundError:
         return default
 
-def get_json(url: str, params: dict[str, Any] | None = None, retries: int = 4) -> Any:
+def get_json(url: str, params: dict[str, Any] | None = None, waits: tuple[int, ...] = RETRY_WAITS) -> Any:
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
 
-    last = None
-    for attempt in range(retries):
+    for attempt in range(len(waits) + 1):
         try:
             req = urllib.request.Request(
                 url,
@@ -94,11 +96,10 @@ def get_json(url: str, params: dict[str, Any] | None = None, retries: int = 4) -
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
         except Exception as exc:
-            last = exc
-            if attempt + 1 >= retries:
+            print(f"JPL request failed (attempt {attempt + 1}/{len(waits) + 1}): {exc!r}", flush=True)
+            if attempt >= len(waits):
                 raise
-            time.sleep(2 ** attempt)
-    raise last
+            time.sleep(waits[attempt])
 
 def n(value):
     if value is None or value == "":
